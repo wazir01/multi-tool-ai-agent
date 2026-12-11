@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multi-Tool Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- ───────────── Sidebar ───────────── -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">🤖</div>
+        <div>
+          <div class="brand-name">Multi-Tool Agent</div>
+          <div class="brand-sub">Local · Ollama · tool-calling</div>
+        </div>
+      </div>
+
+      <div class="status-pill" id="statusPill">
+        <span class="dot" id="statusDot"></span>
+        <span id="statusText">Connecting…</span>
+      </div>
+
+      <div class="section">
+        <div class="section-head"><span>Tools available</span></div>
+        <div class="tool-list" id="toolList"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-head"><span>Settings</span></div>
+        <label class="field-lbl">Model</label>
+        <div class="select-wrap"><select id="modelSelect"></select></div>
+        <div class="hint">🎯 <code>3b</code> picks tools best · ⚡ <code>1b</code> is faster</div>
+      </div>
+
+      <button class="btn-danger" id="clearBtn">Clear conversation</button>
+    </aside>
+
+    <!-- ───────────── Main ───────────── -->
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1>Agentic Assistant</h1>
+          <p>Ask anything — the agent decides which tools to use and shows its work.</p>
+        </div>
+        <div class="model-chip" id="modelChip">llama3.2</div>
+      </header>
+
+      <div class="chat" id="chat">
+        <div class="empty" id="emptyState">
+          <div class="empty-mark">🧠</div>
+          <h2>Give the agent a task</h2>
+          <p>It can calculate, check the date, search the web, and look things up on Wikipedia.</p>
+          <div class="chips" id="exampleChips">
+            <button class="chip">What is 15% of 240, plus 30?</button>
+            <button class="chip">What day of the week is it today?</button>
+            <button class="chip">Who was Ada Lovelace?</button>
+            <button class="chip">Search the web: latest news about AI agents</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="composer">
+        <div class="composer-inner">
+          <textarea id="input" rows="1" placeholder="Ask the agent a question or give it a task…"></textarea>
+          <button id="sendBtn" class="send" title="Send (Enter)">
+            <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M3.4 20.4l17.45-8.3a.5.5 0 000-.9L3.4 2.9a.5.5 0 00-.7.56l1.9 6.64c.07.25.28.43.54.45l9.36.78-9.36.78a.66.66 0 00-.54.45l-1.9 6.63a.5.5 0 00.7.56z"/></svg>
+          </button>
+        </div>
+        <div class="composer-foot">Local · private · the agent reasons step by step</div>
+      </div>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
