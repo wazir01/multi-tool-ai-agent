@@ -1,88 +1,107 @@
 # 🤖 Multi-Tool AI Agent
 
-A local AI **agent** that decides which tools to call to answer your question,
-runs them, and shows its reasoning as a live **trace timeline** before giving a
-final answer. Runs 100% locally on [Ollama](https://ollama.com) — no API keys.
+> A local AI **agent** that decides which tools to call to answer your question, runs them, and shows its reasoning as a live trace — 100% local, no API keys.
 
-This is Project #2 of 4 in the LLM / RAG / agent track.
+![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![Ollama](https://img.shields.io/badge/Ollama-tool%20calling-000000?logo=ollama&logoColor=white)
+![Status](https://img.shields.io/badge/status-complete-success)
 
-## What makes it an "agent"?
+Unlike a plain chatbot, this agent is given a set of **tools** and uses **Ollama's
+native function-calling** to decide, step by step, which to invoke — then feeds the
+results back to itself until it can answer. The whole reasoning loop streams to the
+browser as a **live trace timeline**.
 
-Unlike a plain chatbot, the model is given a set of **tools** and decides, step
-by step, which to call:
+## 🖼️ Demo
 
-```
-You ─▶ Agent ─▶ "This needs math" ─▶ 🧮 calculator((15/100)*240+30) ─▶ 66
-                      │
-                      └─▶ has enough info ─▶ final answer, with its work shown
-```
+> 📸 *Add a screenshot or GIF of the trace timeline here (e.g. `docs/demo.png`).*
 
-It uses **Ollama's native tool-calling** (function calling): the model returns a
-structured request to call a tool, the backend runs it, feeds the result back,
-and loops until the model is ready to answer.
+## ✨ Features
 
-## The tools
+- **Autonomous tool selection** — the model chooses and calls tools on its own.
+- **Live reasoning trace** — every `tool_call → tool_result → token` event streams in real time (NDJSON).
+- **Safe calculator** — arithmetic is AST-evaluated, never `eval()`.
+- **Graceful offline degradation** — internet tools fail softly and the agent falls back to its own knowledge.
+- **Modular tool registry** — add a new tool by dropping in a function + schema.
 
-| Tool | What it does | Works offline? |
-|------|--------------|:---:|
-| 🧮 **Calculator** | Safe arithmetic (AST-evaluated, no `eval`) — `+ - * / ** %`, `sqrt`, `sin`, `log`, `factorial`, `pi`… | ✅ |
+## 🧰 The tools
+
+| Tool | What it does | Offline? |
+|------|--------------|:--------:|
+| 🧮 **Calculator** | Safe arithmetic — `+ - * / ** %`, `sqrt`, `sin`, `log`, `factorial`, `pi`… | ✅ |
 | 🕐 **Clock** | Current local date & time, day of week | ✅ |
-| 🌐 **Web Search** | DuckDuckGo search for current/factual info | needs internet |
-| 📚 **Wikipedia** | Encyclopedic summary of a topic | needs internet |
+| 🌐 **Web Search** | DuckDuckGo search for current/factual info | 🌐 |
+| 📚 **Wikipedia** | Encyclopedic summary of a topic | 🌐 |
 
-## Architecture
+## 🧠 How it works
 
 ```
-Browser (web/)  ──HTTP/NDJSON──▶  FastAPI (api.py)  ──▶  agent loop (agent.py)
-                                                              │  ├─▶ Ollama (tool-calling)
-   live trace timeline  ◀──────────────────────────────────  │  └─▶ tools.py (calculator, web, …)
+You ─▶ Agent ─▶ "this needs math" ─▶ 🧮 calculator((15/100)*240+30) ─▶ 66
+                   │
+                   └─▶ has enough info ─▶ final answer, with its work shown
 ```
+
+The model returns a structured request to call a tool, the backend runs it, feeds the
+result back, and loops until the model is ready to answer.
+
+## 🛠️ Tech stack
+
+**Python** · **FastAPI** · **Ollama** native tool-calling (`llama3.2`) · **ddgs** · vanilla **HTML/CSS/JS**
+
+## 🚀 Quick start
+
+**Prerequisites:** [Python 3.10+](https://www.python.org/downloads/) and [Ollama](https://ollama.com/download).
+
+```bash
+# 1. pull a tool-capable model (3B picks tools reliably)
+ollama pull llama3.2
+
+# 2. install
+git clone https://github.com/wazir01/multi-tool-ai-agent.git
+cd multi-tool-ai-agent
+python -m venv .venv
+.venv\Scripts\activate          # Windows  (macOS/Linux: source .venv/bin/activate)
+pip install -r requirements.txt
+
+# 3. run
+python -m uvicorn api:app --port 8001
+```
+
+Open **http://localhost:8001** (or double-click **`run.bat`** on Windows).
+
+**Try it:**
+- *"What is 15% of 240, plus 30?"* → calculator
+- *"What day of the week is it today?"* → clock
+- *"Who was Ada Lovelace?"* → Wikipedia
+- *"Latest news about AI agents"* → web search
+
+## 📁 Project structure
 
 | File | Role |
 |------|------|
 | `tools.py` | Tool implementations + their schemas + UI metadata |
-| `agent.py` | The tool-calling loop; yields trace events (status, tool_call, tool_result, token) |
-| `api.py` | FastAPI backend — streams the trace as NDJSON, serves the frontend |
+| `agent.py` | The tool-calling loop; yields trace events |
+| `api.py` | FastAPI backend — streams the trace as NDJSON, serves the UI |
 | `web/` | Custom UI (`index.html`, `style.css`, `app.js`) with the trace timeline |
 
-## Prerequisites
+## 📚 Concepts demonstrated
 
-- **Ollama** running, with a tool-capable model pulled:
-  ```powershell
-  ollama pull llama3.2        # 3B — picks tools reliably (default)
-  ollama pull llama3.2:1b     # optional, faster but weaker at tool selection
-  ```
+Agentic LLM loops · native function / tool calling · structured tool schemas ·
+safe expression evaluation (AST) · event streaming · graceful degradation.
 
-## Setup & run
+## 🔮 Roadmap
 
-```powershell
-cd c:\Users\sohai\Desktop\projects\02-multi-tool-agent
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m uvicorn api:app --port 8001
-```
+- More tools: unit converter, file reader, or plug in Project #1's document index
+- Short-term memory across turns
+- Multi-step planning (chain several tools for one question)
 
-Then open **<http://localhost:8001>** — or just double-click **`run.bat`**.
+## 🧩 Part of a 4-project local-LLM series
 
-> Use `.\.venv\Scripts\python.exe` (not bare `python`): on this machine bare
-> `python` hits a Store stub and console-script `.exe` shims are blocked.
+| # | Project | Focus |
+|---|---------|-------|
+| 1 | [Chat With Your Docs](https://github.com/wazir01/chat-with-your-docs) | RAG over your documents |
+| **2** | **Multi-Tool AI Agent** (this repo) | **Tool-calling agent** |
+| 3 | [AI Code Reviewer](https://github.com/wazir01/ai-code-reviewer) | Structured LLM output |
+| 4 | [Evaluated RAG Pipeline](https://github.com/wazir01/evaluated-rag-pipeline) | RAG evaluation |
 
-## Try it
-- *"What is 15% of 240, plus 30?"* → uses the calculator
-- *"What day of the week is it today?"* → uses the clock
-- *"Who was Ada Lovelace?"* → uses Wikipedia
-- *"Latest news about AI agents"* → uses web search
-
-Watch the trace timeline fill in with each tool call and its result.
-
-## Notes on this machine
-- **3B model is the default** — it chooses tools far more reliably than 1B. It's
-  slower on CPU (first query loads the model; later ones are quick while it stays
-  warm).
-- Web search / Wikipedia need internet and **degrade gracefully** — if offline,
-  the tool returns a message and the agent answers from its own knowledge.
-
-## Ideas to extend
-- Add tools: a unit converter, a file reader, your Project #1 document index.
-- Add memory so the agent remembers earlier turns.
-- Let the agent plan multi-step tasks (chain several tools for one question).
+All four run **100% locally** via Ollama — no API keys, no cloud.
